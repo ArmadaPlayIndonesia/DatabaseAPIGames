@@ -1,1583 +1,275 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>“Klik” Penghasil Saldo Dana</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟡</text></svg>">
-  <style>
-    /* ---------- RESET & GLOBAL ---------- */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    body {
-      background-color: #0f172a;
-      color: #e2e8f0;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 12px;
-    }
-    #app {
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-      position: relative;
-    }
-    .page {
-      background: transparent;
-      width: 100%;
-      animation: fade 0.15s ease;
-    }
-    .hidden {
-      display: none !important;
-    }
-    @keyframes fade {
-      from { opacity: 0.6; }
-      to { opacity: 1; }
-    }
-
-    /* ---------- TYPOGRAPHY & UTILS ---------- */
-    h1, h2, h3 {
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: -0.01em;
-    }
-    h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.3rem; margin-bottom: 12px; }
-    h3 { font-size: 1.1rem; }
-    a {
-      color: #f59e0b;
-      text-decoration: none;
-      font-weight: 500;
-    }
-    a:hover { text-decoration: underline; }
-    .text-gold { color: #f59e0b; }
-    .text-green { color: #22c55e; }
-    .text-red { color: #ef4444; }
-    .text-muted { color: #94a3b8; font-size: 0.85rem; }
-    .text-center { text-align: center; }
-    .text-small { font-size: 0.85rem; }
-    .fw-bold { font-weight: 700; }
-    .mt-1 { margin-top: 4px; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 16px; }
-    .mt-4 { margin-top: 24px; }
-    .mb-1 { margin-bottom: 4px; }
-    .mb-2 { margin-bottom: 8px; }
-    .mb-3 { margin-bottom: 16px; }
-    .flex { display: flex; align-items: center; }
-    .flex-between { display: flex; justify-content: space-between; align-items: center; }
-    .gap-1 { gap: 6px; }
-    .gap-2 { gap: 12px; }
-    .gap-3 { gap: 20px; }
-    .w-full { width: 100%; }
-
-    /* ---------- CARD ---------- */
-    .card {
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-      border: 1px solid #2d3a4f;
-      margin-bottom: 16px;
-    }
-    .card:last-child { margin-bottom: 0; }
-
-    /* ---------- HEADER ---------- */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0 16px 0;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .logo-area {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 1.1rem;
-      white-space: nowrap;
-    }
-    .logo-area span { color: #f59e0b; font-size: 1.5rem; }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-    .btn-icon {
-      background: #334155;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 12px;
-      color: #e2e8f0;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border: 1px solid #475569;
-    }
-    .btn-icon:hover { background: #475569; }
-
-    /* ---------- BUTTONS ---------- */
-    .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0f172a;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      padding: 14px 20px;
-      font-size: 1rem;
-      width: 100%;
-      cursor: pointer;
-      transition: transform 0.1s, filter 0.2s;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-primary:active { transform: scale(0.97); }
-    .btn-primary:disabled {
-      opacity: 0.5;
-      filter: grayscale(0.5);
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-    .btn-secondary {
-      background: #334155;
-      color: #e2e8f0;
-      font-weight: 600;
-      border: 1px solid #475569;
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-size: 0.95rem;
-      width: 100%;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-secondary:hover { background: #3e4e63; }
-    .btn-danger {
-      background: #ef4444;
-      color: white;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      padding: 14px 20px;
-      font-size: 1rem;
-      width: 100%;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-danger:hover { background: #dc2626; }
-    .btn-white {
-      background: #ffffff;
-      color: #1e293b;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px 20px;
-      font-size: 1rem;
-      width: 100%;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-    .btn-white:hover { background: #f1f5f9; }
-    .btn-google-svg { width: 20px; height: 20px; flex-shrink: 0; }
-    .btn-sm { padding: 8px 14px; font-size: 0.85rem; width: auto; }
-
-    /* ---------- FORM ---------- */
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      color: #e2e8f0;
-      font-size: 1rem;
-      font-family: inherit;
-      margin-bottom: 12px;
-      outline: none;
-      transition: border 0.15s;
-    }
-    input:focus, select:focus { border-color: #f59e0b; }
-    input::placeholder { color: #64748b; }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-
-    /* ---------- PROGRESS BAR ---------- */
-    .progress-bg {
-      background: #0f172a;
-      height: 12px;
-      border-radius: 99px;
-      overflow: hidden;
-      border: 1px solid #334155;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      width: 0%;
-      transition: width 0.4s ease;
-      border-radius: 99px;
-    }
-
-    /* ---------- TOAST ---------- */
-    #toast-container {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      max-width: 400px;
-      pointer-events: none;
-      padding: 0 12px;
-    }
-    .toast {
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-      animation: slideDown 0.25s ease;
-      pointer-events: auto;
-      text-align: center;
-      width: auto;
-      max-width: 100%;
-      color: #fff;
-      word-break: break-word;
-    }
-    .toast.success { background: #22c55e; color: #0f172a; }
-    .toast.error { background: #ef4444; color: #fff; }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ---------- SPECIFIC PAGE STYLES ---------- */
-    /* Login */
-    #page-login .login-logo {
-      font-size: 4.5rem;
-      line-height: 1;
-      margin-bottom: 8px;
-    }
-    #page-login .tagline {
-      color: #94a3b8;
-      font-size: 1rem;
-      margin-top: 4px;
-    }
-    #login-error {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid #ef4444;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      margin-top: 12px;
-      color: #ef4444;
-    }
-
-    /* Dashboard balance */
-    .balance-big {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #f59e0b;
-      line-height: 1.2;
-    }
-    .coin-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-    }
-
-    /* Watch */
-    #watch-timer {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #f59e0b;
-      text-align: center;
-      margin: 12px 0;
-    }
-
-    /* History list */
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #334155;
-      gap: 12px;
-    }
-    .history-item:last-child { border-bottom: none; }
-    .history-icon { font-size: 1.4rem; width: 32px; text-align: center; flex-shrink: 0; }
-    .history-desc { flex: 1; min-width: 0; }
-    .history-desc .desc-title {
-      font-weight: 600;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .history-desc .desc-date {
-      font-size: 0.75rem;
-      color: #94a3b8;
-    }
-    .history-amount {
-      font-weight: 700;
-      font-size: 1rem;
-      white-space: nowrap;
-    }
-
-    /* Responsive */
-    @media (max-width: 480px) {
-      body { padding: 8px; }
-      .card { padding: 18px; }
-      .balance-big { font-size: 1.8rem; }
-      .header { padding: 6px 0 12px 0; }
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-</head>
-<body>
-  <noscript>
-    <div style="background:#1e293b;color:#e2e8f0;padding:24px;border-radius:16px;text-align:center;margin:20px auto;max-width:420px;">
-      <h2 style="color:#f59e0b;">⚠️ JavaScript Diperlukan</h2>
-      <p>Aktifkan JavaScript untuk menggunakan aplikasi ini.</p>
-    </div>
-  </noscript>
-
-  <div id="toast-container"></div>
-
-  <main id="app">
-    <!-- ========== LOGIN (LANGSUNG TAMPIL) ========== -->
-    <section id="page-login" class="page">
-      <div class="card text-center" style="margin-top: 40px;">
-        <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-          <button class="btn-icon" id="lang-toggle-login" type="button" data-i18n="lang_toggle">EN</button>
-        </div>
-        <div class="login-logo">🟡</div>
-        <h1 style="font-size: 1.6rem; line-height: 1.3;">“Klik” Penghasil Saldo Dana</h1>
-        <p class="tagline" data-i18n="tagline">Klik Doang, Dapet Duit!</p>
-        <div style="margin-top: 28px;">
-          <button class="btn-white" id="btn-google-login" type="button">
-            <svg class="btn-google-svg" viewBox="0 0 48 48">
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            </svg>
-            <span data-i18n="login_google">Masuk dengan Google</span>
-          </button>
-        </div>
-        <p class="text-small text-muted mt-3" data-i18n="terms_agree">
-          Dengan masuk, Anda setuju dengan <a href="#terms" data-i18n="terms_link">Syarat &amp; Ketentuan</a>
-        </p>
-        <div id="login-error" class="hidden" style="color:#ef4444"></div>
-      </div>
-    </section>
-
-    <!-- ========== DASHBOARD ========== -->
-    <section id="page-dashboard" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" id="lang-toggle-dash" type="button">EN</button>
-          <button class="btn-icon" onclick="window.location.hash='#profile'" aria-label="Profil">👤</button>
-        </div>
-      </div>
-      <div class="card">
-        <p class="text-muted text-small" data-i18n="balance_available">Saldo Tersedia</p>
-        <div class="balance-big"><span id="dash-balance">0</span> 🟡</div>
-        <div class="coin-row">
-          <span class="text-muted" data-i18n="balance_pending">Pending</span>
-          <span><span id="dash-pending">0</span> 🟡</span>
-        </div>
-        <div class="coin-row">
-          <span class="text-muted" data-i18n="expiry_label">Berlaku hingga</span>
-          <span id="dash-expiry">—</span>
-        </div>
-        <p id="dash-expiry-warning" class="text-red text-small hidden" data-i18n="expiry_warning">Segera login untuk memperpanjang</p>
-      </div>
-
-      <div class="card">
-        <div class="flex-between mb-2">
-          <span class="text-muted" data-i18n="daily_quota">Kuota hari ini</span>
-          <span><span id="dash-quota">0</span>/100</span>
-        </div>
-        <div class="progress-bg">
-          <div class="progress-fill" id="dash-progress" style="width:0%"></div>
-        </div>
-      </div>
-
-      <div class="card" style="padding: 20px;">
-        <button class="btn-primary" id="btn-watch-nav" onclick="window.location.hash='#watch'" type="button">
-          🎬 <span data-i18n="watch_ads_btn">TONTON IKLAN</span>
-        </button>
-        <button class="btn-secondary mt-2" id="btn-checkin" type="button">
-          ✅ <span data-i18n="checkin_btn">CHECK-IN HARIAN</span>
-        </button>
-        <div class="flex gap-2 mt-3">
-          <button class="btn-secondary" onclick="window.location.hash='#convert'" type="button">
-            💸 <span data-i18n="nav_convert">Konversi</span>
-          </button>
-          <button class="btn-secondary" onclick="window.location.hash='#history'" type="button">
-            📋 <span data-i18n="nav_history">Riwayat</span>
-          </button>
-        </div>
-        <div class="text-center mt-3">
-          <a href="https://wa.me/6281525742110?text=Halo%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="text-small" data-i18n="wa_help">💬 Butuh bantuan? Hubungi WA</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== WATCH ========== -->
-    <section id="page-watch" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" onclick="window.location.hash='#dashboard'" aria-label="Dashboard">🏠</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="watch_title">Tonton Iklan, Dapat 100 🟡</h2>
-        <p id="watch-status" class="text-muted text-small mb-2" data-i18n="watch_status_ready">Siap menonton iklan</p>
-        <button class="btn-primary" id="btn-watch" type="button" data-i18n="watch_now_btn">TONTON IKLAN SEKARANG</button>
-        <div id="watch-timer" class="hidden">10</div>
-        <button class="btn-secondary mt-2 hidden" id="btn-adsterra" type="button" data-i18n="try_adsterra">Coba Adsterra</button>
-        <button class="btn-secondary mt-3" onclick="window.location.hash='#dashboard'" type="button" data-i18n="back_dashboard">Kembali ke Dashboard</button>
-      </div>
-    </section>
-
-    <!-- ========== CONVERT ========== -->
-    <section id="page-convert" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" onclick="window.location.hash='#dashboard'" aria-label="Dashboard">🏠</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="convert_title">Konversi Koin</h2>
-        <p class="mb-3"><span data-i18n="balance_label">Saldo</span>: <strong><span id="convert-balance">0</span> 🟡</strong></p>
-
-        <label for="input-coins" data-i18n="coins_label">Jumlah koin (kelipatan 5000)</label>
-        <input type="number" id="input-coins" placeholder="5000" step="5000" min="5000" value="5000">
-
-        <label for="select-method" data-i18n="method_label">Metode</label>
-        <select id="select-method">
-          <option value="DANA">DANA</option>
-          <option value="OVO">OVO</option>
-          <option value="GoPay">GoPay</option>
-          <option value="ShopeePay">ShopeePay</option>
-          <option value="Pulsa">Pulsa</option>
-        </select>
-
-        <label for="input-account" data-i18n="account_label">Nomor akun / HP</label>
-        <input type="text" id="input-account" placeholder="0812xxxxxxx">
-
-        <div id="convert-summary" class="text-small text-muted mb-2"></div>
-
-        <button class="btn-primary" id="btn-convert" type="button" data-i18n="convert_btn">AJUKAN PENARIKAN</button>
-        <button class="btn-secondary mt-3" onclick="window.location.hash='#dashboard'" type="button" data-i18n="back_dashboard">Kembali ke Dashboard</button>
-      </div>
-    </section>
-
-    <!-- ========== HISTORY ========== -->
-    <section id="page-history" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" onclick="window.location.hash='#dashboard'" aria-label="Dashboard">🏠</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="history_title">Riwayat Transaksi</h2>
-        <div id="history-list">
-          <p class="text-muted text-small" data-i18n="history_loading">Memuat...</p>
-        </div>
-        <button class="btn-secondary mt-3" onclick="window.location.hash='#dashboard'" type="button" data-i18n="back_dashboard">Kembali ke Dashboard</button>
-      </div>
-    </section>
-
-    <!-- ========== PROFILE ========== -->
-    <section id="page-profile" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" onclick="window.location.hash='#dashboard'" aria-label="Dashboard">🏠</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="profile_title">Profil</h2>
-        <div class="mb-2"><span class="text-muted" data-i18n="profile_email">Email</span>: <span id="profile-email">—</span></div>
-        <div class="mb-2"><span class="text-muted" data-i18n="profile_role">Role</span>: <span id="profile-role">—</span></div>
-        <div class="mb-2"><span class="text-muted" data-i18n="profile_status">Status</span>: <span id="profile-status">—</span></div>
-        <div class="mb-2"><span class="text-muted" data-i18n="profile_last_login">Login terakhir</span>: <span id="profile-last-login">—</span></div>
-        <div class="mb-3"><span class="text-muted" data-i18n="profile_expiry">Kadaluarsa koin</span>: <span id="profile-expiry">—</span></div>
-        <button class="btn-danger" id="btn-logout" type="button" data-i18n="logout_btn">Logout</button>
-        <button class="btn-secondary mt-3" onclick="window.location.hash='#dashboard'" type="button" data-i18n="back_dashboard">Kembali ke Dashboard</button>
-      </div>
-    </section>
-
-    <!-- ========== TERMS ========== -->
-    <section id="page-terms" class="page hidden">
-      <div class="header">
-        <div class="logo-area"><span>🟡</span> <span data-i18n="app_short">Klik</span></div>
-        <div class="header-actions">
-          <button class="btn-icon" onclick="window.location.hash='#dashboard'" aria-label="Dashboard">🏠</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="terms_title">Syarat &amp; Ketentuan</h2>
-        <div class="text-small" style="line-height: 1.7;">
-          <p class="mb-2" data-i18n="terms_1">1. Satu akun per orang.</p>
-          <p class="mb-2" data-i18n="terms_2">2. Dilarang menggunakan bot, VPN, atau akun ganda.</p>
-          <p class="mb-2" data-i18n="terms_3">3. Koin pending diproses dalam 24 jam.</p>
-          <p class="mb-2" data-i18n="terms_4">4. Koin kadaluarsa setelah 30 hari.</p>
-          <p class="mb-2" data-i18n="terms_5">5. Konversi minimal 5000 koin, potongan 5%.</p>
-          <p class="mb-2" data-i18n="terms_6">6. Payout dilakukan manual oleh admin.</p>
-          <p class="mb-2" data-i18n="terms_7">7. Admin berhak mengubah aturan sewaktu-waktu.</p>
-          <p class="mb-2" data-i18n="terms_8">8. Kontak: WA 081525742110.</p>
-        </div>
-        <button class="btn-secondary mt-3" onclick="window.location.hash='#login'" type="button" data-i18n="back_login">Kembali</button>
-      </div>
-    </section>
-  </main>
-
-  <script defer>
-    // ============================================================
-    // KONFIGURASI SUPABASE
-    // ============================================================
-    const SUPABASE_URL = "https://xyzbxersmhvexcycnrcu.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_lHQScOcYKDi4zuailh-mVQ_4Hf72L4w";
-    const REDIRECT_URL = "https://armadaplayindonesia.github.io/DatabaseAPIGames/index.html";
-
-    let sb = null;
-
-    // ============================================================
-    // KAMUS BAHASA
-    // ============================================================
-    const T = {
-      id: {
-        lang_toggle: "EN",
-        tagline: "Klik Doang, Dapet Duit!",
-        login_google: "Masuk dengan Google",
-        terms_agree: "Dengan masuk, Anda setuju dengan",
-        terms_link: "Syarat & Ketentuan",
-        app_short: "Klik",
-        balance_available: "Saldo Tersedia",
-        balance_pending: "Pending",
-        expiry_label: "Berlaku hingga",
-        expiry_warning: "Segera login untuk memperpanjang",
-        daily_quota: "Kuota hari ini",
-        watch_ads_btn: "TONTON IKLAN",
-        checkin_btn: "CHECK-IN HARIAN",
-        nav_convert: "Konversi",
-        nav_history: "Riwayat",
-        wa_help: "💬 Butuh bantuan? Hubungi WA",
-        watch_title: "Tonton Iklan, Dapat 100 🟡",
-        watch_status_ready: "Siap menonton iklan",
-        watch_now_btn: "TONTON IKLAN SEKARANG",
-        try_adsterra: "Coba Adsterra",
-        back_dashboard: "Kembali ke Dashboard",
-        convert_title: "Konversi Koin",
-        balance_label: "Saldo",
-        coins_label: "Jumlah koin (kelipatan 5000)",
-        method_label: "Metode",
-        account_label: "Nomor akun / HP",
-        convert_btn: "AJUKAN PENARIKAN",
-        history_title: "Riwayat Transaksi",
-        history_loading: "Memuat...",
-        history_empty: "Belum ada riwayat",
-        profile_title: "Profil",
-        profile_email: "Email",
-        profile_role: "Role",
-        profile_status: "Status",
-        profile_last_login: "Login terakhir",
-        profile_expiry: "Kadaluarsa koin",
-        logout_btn: "Logout",
-        terms_title: "Syarat & Ketentuan",
-        terms_1: "1. Satu akun per orang.",
-        terms_2: "2. Dilarang menggunakan bot, VPN, atau akun ganda.",
-        terms_3: "3. Koin pending diproses dalam 24 jam.",
-        terms_4: "4. Koin kadaluarsa setelah 30 hari.",
-        terms_5: "5. Konversi minimal 5000 koin, potongan 5%.",
-        terms_6: "6. Payout dilakukan manual oleh admin.",
-        terms_7: "7. Admin berhak mengubah aturan sewaktu-waktu.",
-        terms_8: "8. Kontak: WA 081525742110.",
-        back_login: "Kembali",
-        toast_success: "Berhasil",
-        toast_error: "Gagal",
-        err_lib: "Gagal memuat library Supabase. Periksa koneksi internet.",
-        err_generic: "Terjadi kesalahan.",
-        err_login: "Gagal login. Coba lagi.",
-        err_quota: "Kuota harian habis.",
-        err_too_fast: "Iklan terlalu singkat, coba lagi.",
-        err_wait30: "Tunggu 30 detik sebelum menonton lagi.",
-        err_checkin_done: "Sudah check-in hari ini.",
-        err_convert_amount: "Jumlah koin harus kelipatan 5000 dan minimal 5000.",
-        err_convert_balance: "Saldo tidak mencukupi.",
-        err_convert_account: "Nomor akun harus diisi.",
-        msg_ad_reward: "Reward iklan",
-        msg_checkin: "Check-in harian",
-        msg_convert: "Konversi ke",
-        msg_pending: "pending",
-        msg_checkin_success: "Check-in berhasil!",
-        msg_convert_success: "Penarikan diajukan!",
-        watch_waiting: "Menunggu kamu kembali...",
-        watch_countdown: "Harap tunggu",
-        watch_done: "Selesai!",
-        watch_claim: "Klaim reward...",
-        profile_na: "—",
-      },
-      en: {
-        lang_toggle: "ID",
-        tagline: "Just Click, Get Money!",
-        login_google: "Sign in with Google",
-        terms_agree: "By signing in, you agree to the",
-        terms_link: "Terms & Conditions",
-        app_short: "Klik",
-        balance_available: "Available Balance",
-        balance_pending: "Pending",
-        expiry_label: "Valid until",
-        expiry_warning: "Login soon to extend",
-        daily_quota: "Today's quota",
-        watch_ads_btn: "WATCH ADS",
-        checkin_btn: "DAILY CHECK-IN",
-        nav_convert: "Convert",
-        nav_history: "History",
-        wa_help: "💬 Need help? Contact WA",
-        watch_title: "Watch Ads, Earn 100 🟡",
-        watch_status_ready: "Ready to watch ads",
-        watch_now_btn: "WATCH AD NOW",
-        try_adsterra: "Try Adsterra",
-        back_dashboard: "Back to Dashboard",
-        convert_title: "Convert Coins",
-        balance_label: "Balance",
-        coins_label: "Coin amount (multiple of 5000)",
-        method_label: "Method",
-        account_label: "Account / phone number",
-        convert_btn: "SUBMIT WITHDRAWAL",
-        history_title: "Transaction History",
-        history_loading: "Loading...",
-        history_empty: "No history yet",
-        profile_title: "Profile",
-        profile_email: "Email",
-        profile_role: "Role",
-        profile_status: "Status",
-        profile_last_login: "Last login",
-        profile_expiry: "Coin expiry",
-        logout_btn: "Logout",
-        terms_title: "Terms & Conditions",
-        terms_1: "1. One account per person.",
-        terms_2: "2. Bots, VPN, and duplicate accounts are prohibited.",
-        terms_3: "3. Pending coins are processed within 24 hours.",
-        terms_4: "4. Coins expire after 30 days.",
-        terms_5: "5. Minimum conversion 5000 coins, 5% fee.",
-        terms_6: "6. Payouts are processed manually by admin.",
-        terms_7: "7. Admin reserves the right to change rules.",
-        terms_8: "8. Contact: WA 081525742110.",
-        back_login: "Back",
-        toast_success: "Success",
-        toast_error: "Failed",
-        err_lib: "Failed to load Supabase library. Check your internet connection.",
-        err_generic: "An error occurred.",
-        err_login: "Login failed. Please try again.",
-        err_quota: "Daily quota reached.",
-        err_too_fast: "Ad too short, try again.",
-        err_wait30: "Wait 30 seconds before watching again.",
-        err_checkin_done: "Already checked in today.",
-        err_convert_amount: "Coin amount must be a multiple of 5000 and at least 5000.",
-        err_convert_balance: "Insufficient balance.",
-        err_convert_account: "Account number is required.",
-        msg_ad_reward: "Ad reward",
-        msg_checkin: "Daily check-in",
-        msg_convert: "Convert to",
-        msg_pending: "pending",
-        msg_checkin_success: "Check-in successful!",
-        msg_convert_success: "Withdrawal submitted!",
-        watch_waiting: "Waiting for you to return...",
-        watch_countdown: "Please wait",
-        watch_done: "Done!",
-        watch_claim: "Claiming reward...",
-        profile_na: "—",
-      }
-    };
-
-    let currentLang = localStorage.getItem('lang') || 'id';
-
-    // ============================================================
-    // TOAST
-    // ============================================================
-    function toast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = `toast ${type}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.3s';
-        setTimeout(() => el.remove(), 300);
-      }, 3000);
-    }
-
-    // ============================================================
-    // HELPER
-    // ============================================================
-    function hariIniWIB() {
-      const d = new Date();
-      // WIB = UTC+7
-      const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
-      return wib.toISOString().slice(0, 10);
-    }
-
-    function formatTanggal(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      return `${d.getDate().toString().padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
-    }
-
-    function formatTanggalWaktu(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const tgl = `${d.getDate().toString().padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
-      const jam = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
-      return `${tgl} ${jam}`;
-    }
-
-    function getLangText(key) {
-      return T[currentLang][key] || T['id'][key] || key;
-    }
-
-    // ============================================================
-    // ROUTING
-    // ============================================================
-    function showPage(name) {
-      document.querySelectorAll('.page').forEach(el => el.classList.add('hidden'));
-      const page = document.getElementById('page-' + name);
-      if (page) page.classList.remove('hidden');
-    }
-
-    function getRoute() {
-      const hash = window.location.hash.replace('#', '').trim();
-      return hash || 'login';
-    }
-
-    // ============================================================
-    // BAHASA
-    // ============================================================
-    function setLang(lang) {
-      currentLang = lang;
-      localStorage.setItem('lang', lang);
-      // Update semua elemen data-i18n
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (T[lang] && T[lang][key] !== undefined) {
-          // Jangan timpa innerHTML jika mengandung tag <a>
-          if (el.tagName === 'A' && key === 'terms_link') {
-            el.textContent = T[lang][key];
-          } else if (key === 'terms_agree') {
-            // Biarkan HTML asli, hanya update teks
-            // Kita tangani secara khusus di bawah
-          } else {
-            el.textContent = T[lang][key];
-          }
-        }
-      });
-      // Khusus terms_agree (mengandung <a>)
-      document.querySelectorAll('[data-i18n="terms_agree"]').forEach(el => {
-        const link = el.querySelector('a');
-        if (link) {
-          el.childNodes[0].textContent = T[lang].terms_agree + ' ';
-        }
-      });
-      // Update tombol toggle bahasa
-      document.querySelectorAll('.btn-icon[id^="lang-toggle"]').forEach(btn => {
-        btn.textContent = T[lang].lang_toggle;
-      });
-    }
-
-    // ============================================================
-    // INIT UTAMA
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', async function() {
-      // Set bahasa default
-      setLang(currentLang);
-
-      // ---- 1. Cek library Supabase ----
-      if (typeof window.supabase === 'undefined') {
-        const errEl = document.getElementById('login-error');
-        if (errEl) {
-          errEl.textContent = getLangText('err_lib');
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      // ---- 2. Inisialisasi Supabase ----
-      try {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      } catch (e) {
-        const errEl = document.getElementById('login-error');
-        if (errEl) {
-          errEl.textContent = getLangText('err_lib');
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      // ---- 3. Tangani error OAuth di URL ----
-      const urlParams = new URLSearchParams(window.location.search);
-      const hashParams = new URLSearchParams(window.location.hash.replace('#', '?'));
-      const errorMsg = urlParams.get('error_description') || urlParams.get('error') ||
-                       hashParams.get('error_description') || hashParams.get('error');
-      if (errorMsg) {
-        const errEl = document.getElementById('login-error');
-        if (errEl) {
-          errEl.textContent = decodeURIComponent(errorMsg).replace(/\+/g, ' ');
-          errEl.classList.remove('hidden');
-        }
-        history.replaceState(null, '', window.location.pathname + '#login');
-        showPage('login');
-        return;
-      }
-
-      // ---- 4. Routing listener ----
-      window.addEventListener('hashchange', () => showPage(getRoute()));
-      showPage(getRoute());
-
-      // ---- 5. Tombol Google Login ----
-      const btnGoogle = document.getElementById('btn-google-login');
-      if (btnGoogle) {
-        btnGoogle.addEventListener('click', async function() {
-          try {
-            const { error } = await sb.auth.signInWithOAuth({
-              provider: 'google',
-              options: { redirectTo: REDIRECT_URL }
-            });
-            if (error) {
-              const errEl = document.getElementById('login-error');
-              if (errEl) {
-                errEl.textContent = error.message;
-                errEl.classList.remove('hidden');
-              }
-            }
-          } catch (e) {
-            const errEl = document.getElementById('login-error');
-            if (errEl) {
-              errEl.textContent = getLangText('err_login');
-              errEl.classList.remove('hidden');
-            }
-          }
-        });
-      }
-
-      // ---- 6. Toggle bahasa (semua halaman) ----
-      document.querySelectorAll('.btn-icon[id^="lang-toggle"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setLang(currentLang === 'id' ? 'en' : 'id');
-        });
-      });
-
-      // ---- 7. Auth flow ----
-      async function checkAuth() {
-        try {
-          const { data: { session }, error } = await sb.auth.getSession();
-          if (error) {
-            const errEl = document.getElementById('login-error');
-            if (errEl) {
-              errEl.textContent = error.message;
-              errEl.classList.remove('hidden');
-            }
-            showPage('login');
-            return;
-          }
-          if (!session) {
-            showPage('login');
-            return;
-          }
-
-          const user = session.user;
-          // Ambil user dari tabel users
-          let { data: userData, error: userErr } = await sb
-            .from('users')
-            .select('*')
-            .eq('id', user.id)
-            .maybeSingle();
-
-          if (userErr && userErr.code !== 'PGRST116') {
-            // PGRST116 = no rows found
-            const errEl = document.getElementById('login-error');
-            if (errEl) {
-              errEl.textContent = userErr.message;
-              errEl.classList.remove('hidden');
-            }
-            showPage('login');
-            return;
-          }
-
-          if (!userData) {
-            // Insert user baru
-            const { error: insertErr } = await sb.from('users').insert({
-              id: user.id,
-              email: user.email
-            });
-            if (insertErr) {
-              // Coba ambil ulang
-              const { data: retry } = await sb.from('users').select('*').eq('id', user.id).maybeSingle();
-              userData = retry;
-            } else {
-              const { data: retry } = await sb.from('users').select('*').eq('id', user.id).maybeSingle();
-              userData = retry;
-            }
-          }
-
-          if (!userData) {
-            showPage('login');
-            return;
-          }
-
-          // Cek role admin
-          if (userData.role === 'admin') {
-            window.location.href = 'database.html';
-            return;
-          }
-
-          // Hapus query string ?code=... dari URL
-          if (window.location.search.includes('code=')) {
-            history.replaceState(null, '', window.location.pathname + '#dashboard');
-          }
-
-          showPage('dashboard');
-          await loadDashboard(userData);
-          showPage(getRoute() === 'login' ? 'dashboard' : getRoute());
-
-          // Setelah login, arahkan ke dashboard jika masih di login
-          if (getRoute() === 'login') {
-            window.location.hash = '#dashboard';
-          }
-
-        } catch (e) {
-          const errEl = document.getElementById('login-error');
-          if (errEl) {
-            errEl.textContent = getLangText('err_generic');
-            errEl.classList.remove('hidden');
-          }
-          showPage('login');
-        }
-      }
-
-      // Auth state listener
-      sb.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_IN') {
-          checkAuth();
-        } else if (event === 'SIGNED_OUT') {
-          showPage('login');
-        }
-      });
-
-      // Panggil checkAuth saat init
-      checkAuth();
-
-      // ============================================================
-      // LOAD DASHBOARD
-      // ============================================================
-      async function loadDashboard(userData) {
-        if (!userData) {
-          try {
-            const { data: { session } } = await sb.auth.getSession();
-            if (!session) return;
-            const { data } = await sb.from('users').select('*').eq('id', session.user.id).maybeSingle();
-            userData = data;
-          } catch (e) { return; }
-        }
-        if (!userData) return;
-
-        // Update saldo
-        const saldoEl = document.getElementById('dash-balance');
-        const pendingEl = document.getElementById('dash-pending');
-        const expiryEl = document.getElementById('dash-expiry');
-        const expiryWarn = document.getElementById('dash-expiry-warning');
-        const quotaEl = document.getElementById('dash-quota');
-        const progressEl = document.getElementById('dash-progress');
-        const convertBalance = document.getElementById('convert-balance');
-
-        if (saldoEl) saldoEl.textContent = userData.coin_balance ?? 0;
-        if (pendingEl) pendingEl.textContent = userData.coin_pending ?? 0;
-        if (convertBalance) convertBalance.textContent = userData.coin_balance ?? 0;
-
-        // Expiry
-        if (expiryEl) {
-          if (userData.coin_expiry_at) {
-            expiryEl.textContent = formatTanggal(userData.coin_expiry_at);
-            const expiryDate = new Date(userData.coin_expiry_at);
-            const now = new Date();
-            const diffDays = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
-            if (diffDays < 7 && diffDays >= 0) {
-              expiryWarn?.classList.remove('hidden');
-            } else {
-              expiryWarn?.classList.add('hidden');
-            }
-          } else {
-            expiryEl.textContent = '—';
-            expiryWarn?.classList.add('hidden');
-          }
-        }
-
-        // Kuota hari ini (ad_clicks hari ini WIB, status pending/verified)
-        try {
-          const today = hariIniWIB();
-          const { data: clicks } = await sb
-            .from('ad_clicks')
-            .select('id')
-            .eq('user_id', userData.id)
-            .eq('status', 'verified')
-            .gte('clicked_at', today + 'T00:00:00+07:00')
-            .lte('clicked_at', today + 'T23:59:59+07:00');
-          // fallback: hitung semua pending juga? Gunakan total untuk quota
-          const count = clicks?.length || 0;
-          if (quotaEl) quotaEl.textContent = Math.min(count, 100);
-          if (progressEl) progressEl.style.width = Math.min((count / 100) * 100, 100) + '%';
-        } catch (e) {
-          if (quotaEl) quotaEl.textContent = '0';
-          if (progressEl) progressEl.style.width = '0%';
-        }
-      }
-
-      // ============================================================
-      // TOMBOL WATCH IKLAN
-      // ============================================================
-      const btnWatch = document.getElementById('btn-watch');
-      const btnAdsterra = document.getElementById('btn-adsterra');
-      const watchTimer = document.getElementById('watch-timer');
-      const watchStatus = document.getElementById('watch-status');
-
-      let clickedAt = 0;
-      let watchInterval = null;
-      let isWatching = false;
-
-      const monetagLinks = [
-        'https://example.com/ad1',
-        'https://example.com/ad2',
-        'https://example.com/ad3'
-      ];
-
-      async function getSettings() {
-        try {
-          const { data } = await sb.from('settings').select('*').maybeSingle();
-          return data || {};
-        } catch (e) { return {}; }
-      }
-
-      function startWatchTimer(seconds, onDone) {
-        let remaining = seconds;
-        if (watchTimer) {
-          watchTimer.classList.remove('hidden');
-          watchTimer.textContent = remaining;
-        }
-        if (watchInterval) clearInterval(watchInterval);
-        watchInterval = setInterval(() => {
-          remaining--;
-          if (watchTimer) watchTimer.textContent = remaining;
-          if (remaining <= 0) {
-            clearInterval(watchInterval);
-            watchInterval = null;
-            if (watchTimer) watchTimer.classList.add('hidden');
-            if (onDone) onDone();
-          }
-        }, 1000);
-      }
-
-      function resetWatchButton() {
-        if (btnWatch) {
-          btnWatch.disabled = false;
-          btnWatch.textContent = getLangText('watch_now_btn');
-        }
-        if (watchTimer) watchTimer.classList.add('hidden');
-        if (watchInterval) {
-          clearInterval(watchInterval);
-          watchInterval = null;
-        }
-        isWatching = false;
-        if (watchStatus) watchStatus.textContent = getLangText('watch_status_ready');
-      }
-
-      async function claimAd(network, clickedAtMs, returnedAtMs, durationSec) {
-        try {
-          const { data: { session } } = await sb.auth.getSession();
-          if (!session) { toast(getLangText('err_generic'), 'error'); return; }
-
-          const userId = session.user.id;
-          const settings = await getSettings();
-          const reward = settings.reward_per_ad ?? 100;
-          const dailyLimit = settings.daily_limit ?? 100;
-
-          // Cek kuota hari ini
-          const today = hariIniWIB();
-          const { data: todayClicks } = await sb
-            .from('ad_clicks')
-            .select('id')
-            .eq('user_id', userId)
-            .in('status', ['pending', 'verified'])
-            .gte('clicked_at', today + 'T00:00:00+07:00')
-            .lte('clicked_at', today + 'T23:59:59+07:00');
-
-          if ((todayClicks?.length || 0) >= dailyLimit) {
-            toast(getLangText('err_quota'), 'error');
-            resetWatchButton();
-            return;
-          }
-
-          // Cek 30 detik terakhir
-          const thirtySecAgo = new Date(Date.now() - 30000).toISOString();
-          const { data: recentClicks } = await sb
-            .from('ad_clicks')
-            .select('id')
-            .eq('user_id', userId)
-            .gte('clicked_at', thirtySecAgo);
-
-          if ((recentClicks?.length || 0) > 0) {
-            toast(getLangText('err_wait30'), 'error');
-            resetWatchButton();
-            return;
-          }
-
-          // Insert ad_clicks
-          const { error: insertErr } = await sb.from('ad_clicks').insert({
-            user_id: userId,
-            ad_network: network,
-            clicked_at: new Date(clickedAtMs).toISOString(),
-            returned_at: new Date(returnedAtMs).toISOString(),
-            duration_outside: durationSec,
-            status: 'pending',
-            user_agent: navigator.userAgent
-          });
-          if (insertErr) { toast(insertErr.message, 'error'); resetWatchButton(); return; }
-
-          // Update users coin_pending
-          const { data: userRow } = await sb.from('users').select('coin_pending').eq('id', userId).maybeSingle();
-          const newPending = (userRow?.coin_pending ?? 0) + reward;
-          await sb.from('users').update({ coin_pending: newPending }).eq('id', userId);
-
-          // Insert coin_transactions
-          await sb.from('coin_transactions').insert({
-            user_id: userId,
-            amount: reward,
-            type: 'ad_reward',
-            description: getLangText('msg_ad_reward') + ' ' + network
-          });
-
-          toast(`+${reward} 🟡 (${getLangText('msg_pending')})`, 'success');
-          resetWatchButton();
-          await loadDashboard();
-
-        } catch (e) {
-          toast(e.message || getLangText('err_generic'), 'error');
-          resetWatchButton();
-        }
-      }
-
-      // Tombol watch utama
-      if (btnWatch) {
-        btnWatch.addEventListener('click', async function() {
-          if (isWatching) return;
-          try {
-            const settings = await getSettings();
-            const linksRaw = settings.monetag_links || '';
-            let links = linksRaw.split(',').map(s => s.trim()).filter(Boolean);
-            if (links.length === 0) links = monetagLinks;
-            const url = links[Math.floor(Math.random() * links.length)];
-
-            window.open(url, '_blank');
-            clickedAt = Date.now();
-            isWatching = true;
-            btnWatch.disabled = true;
-            btnWatch.textContent = getLangText('watch_waiting');
-            if (watchStatus) watchStatus.textContent = getLangText('watch_waiting');
-
-            // Timer countdown
-            startWatchTimer(10, () => {
-              // Setelah timer habis, tampilkan tombol adsterra jika tidak ada event return
-              if (isWatching) {
-                btnAdsterra?.classList.remove('hidden');
-              }
-            });
-
-            // Listener untuk mendeteksi user kembali
-            const handleReturn = () => {
-              if (!isWatching) return;
-              const now = Date.now();
-              const diff = now - clickedAt;
-              if (diff >= 5000) {
-                claimAd('monetag', clickedAt, now, Math.floor(diff / 1000));
-              } else {
-                toast(getLangText('err_too_fast'), 'error');
-                resetWatchButton();
-              }
-              document.removeEventListener('visibilitychange', visibilityHandler);
-              window.removeEventListener('focus', handleReturn);
-            };
-
-            const visibilityHandler = () => {
-              if (document.visibilityState === 'visible') {
-                handleReturn();
-              }
-            };
-
-            document.addEventListener('visibilitychange', visibilityHandler);
-            window.addEventListener('focus', handleReturn);
-
-          } catch (e) {
-            toast(e.message || getLangText('err_generic'), 'error');
-            resetWatchButton();
-          }
-        });
-      }
-
-      // Tombol adsterra
-      if (btnAdsterra) {
-        btnAdsterra.addEventListener('click', async function() {
-          try {
-            const settings = await getSettings();
-            const url = settings.adsterra_link || 'https://example.com/adsterra';
-            window.open(url, '_blank');
-            clickedAt = Date.now();
-            isWatching = true;
-            btnAdsterra.disabled = true;
-
-            const handleReturn = () => {
-              if (!isWatching) return;
-              const now = Date.now();
-              const diff = now - clickedAt;
-              if (diff >= 5000) {
-                claimAd('adsterra', clickedAt, now, Math.floor(diff / 1000));
-              } else {
-                toast(getLangText('err_too_fast'), 'error');
-                resetWatchButton();
-              }
-              btnAdsterra.disabled = false;
-              btnAdsterra.classList.add('hidden');
-              document.removeEventListener('visibilitychange', visibilityHandler);
-              window.removeEventListener('focus', handleReturn);
-            };
-
-            const visibilityHandler = () => {
-              if (document.visibilityState === 'visible') handleReturn();
-            };
-
-            document.addEventListener('visibilitychange', visibilityHandler);
-            window.addEventListener('focus', handleReturn);
-
-          } catch (e) {
-            toast(e.message || getLangText('err_generic'), 'error');
-            resetWatchButton();
-          }
-        });
-      }
-
-      // ============================================================
-      // CHECK-IN HARIAN
-      // ============================================================
-      const btnCheckin = document.getElementById('btn-checkin');
-      if (btnCheckin) {
-        btnCheckin.addEventListener('click', async function() {
-          try {
-            const { data: { session } } = await sb.auth.getSession();
-            if (!session) { toast(getLangText('err_login'), 'error'); return; }
-            const userId = session.user.id;
-
-            const today = hariIniWIB();
-            const { data: existing } = await sb
-              .from('daily_checkins')
-              .select('id')
-              .eq('user_id', userId)
-              .eq('checkin_date', today)
-              .maybeSingle();
-
-            if (existing) {
-              toast(getLangText('err_checkin_done'), 'error');
-              return;
-            }
-
-            const settings = await getSettings();
-            const min = settings.checkin_min ?? 5;
-            const max = settings.checkin_max ?? 20;
-            const reward = Math.floor(Math.random() * (max - min + 1)) + min;
-
-            // Insert daily_checkins
-            const { error: insertErr } = await sb.from('daily_checkins').insert({
-              user_id: userId,
-              checkin_date: today,
-              reward_coins: reward
-            });
-            if (insertErr) { toast(insertErr.message, 'error'); return; }
-
-            // Update users
-            const { data: userRow } = await sb.from('users').select('coin_pending').eq('id', userId).maybeSingle();
-            const newPending = (userRow?.coin_pending ?? 0) + reward;
-            await sb.from('users').update({ coin_pending: newPending }).eq('id', userId);
-
-            // Insert coin_transactions
-            await sb.from('coin_transactions').insert({
-              user_id: userId,
-              amount: reward,
-              type: 'checkin',
-              description: getLangText('msg_checkin')
-            });
-
-            toast(`${getLangText('msg_checkin_success')} +${reward} 🟡`, 'success');
-            await loadDashboard();
-
-          } catch (e) {
-            toast(e.message || getLangText('err_generic'), 'error');
-          }
-        });
-      }
-
-      // ============================================================
-      // CONVERT
-      // ============================================================
-      const btnConvert = document.getElementById('btn-convert');
-      const convertSummary = document.getElementById('convert-summary');
-      const inputCoins = document.getElementById('input-coins');
-      const selectMethod = document.getElementById('select-method');
-      const inputAccount = document.getElementById('input-account');
-
-      function updateConvertSummary() {
-        if (!convertSummary || !inputCoins) return;
-        const coins = parseInt(inputCoins.value) || 0;
-        const rate = 10000;
-        const fee = 5;
-        const rupiah = Math.floor((coins / rate) * 1000 * (1 - fee / 100));
-        convertSummary.textContent = coins > 0 ? `≈ Rp ${rupiah.toLocaleString('id-ID')} (fee 5%)` : '';
-      }
-      if (inputCoins) inputCoins.addEventListener('input', updateConvertSummary);
-
-      if (btnConvert) {
-        btnConvert.addEventListener('click', async function() {
-          try {
-            const { data: { session } } = await sb.auth.getSession();
-            if (!session) { toast(getLangText('err_login'), 'error'); return; }
-            const userId = session.user.id;
-
-            const coins = parseInt(inputCoins?.value);
-            const method = selectMethod?.value;
-            const account = inputAccount?.value?.trim();
-
-            if (!coins || coins < 5000 || coins % 5000 !== 0) {
-              toast(getLangText('err_convert_amount'), 'error');
-              return;
-            }
-            if (!account) {
-              toast(getLangText('err_convert_account'), 'error');
-              return;
-            }
-
-            const { data: userRow } = await sb.from('users').select('coin_balance').eq('id', userId).maybeSingle();
-            const balance = userRow?.coin_balance ?? 0;
-            if (coins > balance) {
-              toast(getLangText('err_convert_balance'), 'error');
-              return;
-            }
-
-            const settings = await getSettings();
-            const rate = settings.coin_rate ?? 10000;
-            const feePercent = settings.conversion_fee_percent ?? 5;
-            const rupiah = Math.floor((coins / rate) * 1000 * (1 - feePercent / 100));
-
-            // Insert payouts
-            const { error: payoutErr } = await sb.from('payouts').insert({
-              user_id: userId,
-              coins_used: coins,
-              rupiah_amount: rupiah,
-              method,
-              account_number: account,
-              status: 'pending'
-            });
-            if (payoutErr) { toast(payoutErr.message, 'error'); return; }
-
-            // Update users
-            await sb.from('users').update({ coin_balance: balance - coins }).eq('id', userId);
-
-            // Insert coin_transactions
-            await sb.from('coin_transactions').insert({
-              user_id: userId,
-              amount: -coins,
-              type: 'convert',
-              description: getLangText('msg_convert') + ' ' + method
-            });
-
-            toast(getLangText('msg_convert_success') + ` (${rupiah.toLocaleString('id-ID')})`, 'success');
-            if (inputCoins) inputCoins.value = 5000;
-            if (inputAccount) inputAccount.value = '';
-            updateConvertSummary();
-            await loadDashboard();
-
-          } catch (e) {
-            toast(e.message || getLangText('err_generic'), 'error');
-          }
-        });
-      }
-
-      // ============================================================
-      // HISTORY
-      // ============================================================
-      async function loadHistory() {
-        const listEl = document.getElementById('history-list');
-        if (!listEl) return;
-        try {
-          const { data: { session } } = await sb.auth.getSession();
-          if (!session) {
-            listEl.innerHTML = `<p class="text-muted text-small">${getLangText('err_login')}</p>`;
-            return;
-          }
-          const { data: transactions, error } = await sb
-            .from('coin_transactions')
-            .select('*')
-            .eq('user_id', session.user.id)
-            .order('created_at', { ascending: false })
-            .limit(100);
-
-          if (error) {
-            listEl.innerHTML = `<p class="text-muted text-small">${error.message}</p>`;
-            return;
-          }
-          if (!transactions || transactions.length === 0) {
-            listEl.innerHTML = `<p class="text-muted text-small">${getLangText('history_empty')}</p>`;
-            return;
-          }
-
-          const icons = {
-            ad_reward: '🎬',
-            checkin: '✅',
-            convert: '💸',
-            payout: '💰',
-            expired: '⏰'
-          };
-
-          listEl.innerHTML = transactions.map(tx => {
-            const icon = icons[tx.type] || '📌';
-            const amountClass = tx.amount >= 0 ? 'text-green' : 'text-red';
-            const sign = tx.amount >= 0 ? '+' : '';
-            return `
-              <div class="history-item">
-                <div class="history-icon">${icon}</div>
-                <div class="history-desc">
-                  <div class="desc-title">${tx.description || tx.type}</div>
-                  <div class="desc-date">${formatTanggalWaktu(tx.created_at)}</div>
-                </div>
-                <div class="history-amount ${amountClass}">${sign}${tx.amount} 🟡</div>
-              </div>
-            `;
-          }).join('');
-
-        } catch (e) {
-          listEl.innerHTML = `<p class="text-muted text-small">${getLangText('err_generic')}</p>`;
-        }
-      }
-
-      // Load history saat hash berubah ke #history
-      window.addEventListener('hashchange', () => {
-        if (getRoute() === 'history') loadHistory();
-        if (getRoute() === 'profile') loadProfile();
-        if (getRoute() === 'dashboard') loadDashboard();
-        if (getRoute() === 'convert') updateConvertSummary();
-      });
-
-      // ============================================================
-      // PROFILE
-      // ============================================================
-      async function loadProfile() {
-        try {
-          const { data: { session } } = await sb.auth.getSession();
-          if (!session) return;
-          const { data: userData, error } = await sb
-            .from('users')
-            .select('*')
-            .eq('id', session.user.id)
-            .maybeSingle();
-
-          if (error || !userData) {
-            document.getElementById('profile-email').textContent = session.user.email || '—';
-            document.getElementById('profile-role').textContent = '—';
-            document.getElementById('profile-status').textContent = '—';
-            document.getElementById('profile-last-login').textContent = '—';
-            document.getElementById('profile-expiry').textContent = '—';
-            return;
-          }
-
-          document.getElementById('profile-email').textContent = userData.email || session.user.email || '—';
-          document.getElementById('profile-role').textContent = userData.role || 'user';
-          document.getElementById('profile-status').textContent = userData.status || 'active';
-          document.getElementById('profile-last-login').textContent = userData.last_login_at ? formatTanggalWaktu(userData.last_login_at) : '—';
-          document.getElementById('profile-expiry').textContent = userData.coin_expiry_at ? formatTanggal(userData.coin_expiry_at) : '—';
-        } catch (e) {
-          // Diamkan
-        }
-      }
-
-      // ============================================================
-      // LOGOUT
-      // ============================================================
-      const btnLogout = document.getElementById('btn-logout');
-      if (btnLogout) {
-        btnLogout.addEventListener('click', async function() {
-          try {
-            await sb.auth.signOut();
-            window.location.hash = '#login';
-          } catch (e) {
-            toast(e.message || getLangText('err_generic'), 'error');
-          }
-        });
-      }
-
-      // Load awal jika langsung ke halaman tertentu
-      if (getRoute() === 'history') loadHistory();
-      if (getRoute() === 'profile') loadProfile();
-      if (getRoute() === 'convert') updateConvertSummary();
-
-      // Perbarui summary saat halaman convert ditampilkan
-      window.addEventListener('hashchange', () => {
-        if (getRoute() === 'convert') {
-          updateConvertSummary();
-          loadDashboard(); // update saldo
-        }
-      });
-
-    });
-  </script>
-</body>
-</html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Steam Tycoon: Cuci Motor 7000</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:700;user-select:none}
+body{background:#173a4a;display:flex;justify-content:center;align-items:center;height:100vh;height:100dvh;overflow:hidden}
+#game{position:relative;overflow:hidden;color:#143642}
+canvas{display:block;touch-action:none}#c{width:100%;height:100%}
+#top{position:absolute;top:0;left:0;right:0;padding:.4em .6em;background:#143642e6;color:#fff;font-size:.9em}
+#money{font-size:1.9em;color:#ffd83d}
+#banner{position:absolute;top:22%;left:4%;right:4%;background:#fff;border:3px solid #143642;border-radius:12px;padding:.4em;text-align:center;display:none;pointer-events:none}
+#bar{height:6px;background:#2fae60;margin-top:4px}
+#nav{position:absolute;bottom:0;left:0;right:0;display:flex;background:#143642;z-index:3}
+#nav button{flex:1;background:none;border:0;color:#fff;font-size:.72em;padding:.6em 0;line-height:1.7}
+button{cursor:pointer;border-radius:10px}
+.glow{box-shadow:inset 0 0 0 4px #ffd83d,0 0 16px #ffd83d}
+.panel{position:absolute;left:3%;right:3%;top:13%;max-height:52%;overflow:auto;background:#fffbe8;border:3px solid #143642;border-radius:16px;padding:.6em;z-index:4;display:none}
+.row{display:flex;gap:.5em;align-items:center;border-bottom:2px dashed #cdbb80;padding:.45em 0}
+.row div{flex:1}.row small{display:block;font-weight:400}
+.b{border:0;background:#2fae60;color:#fff;padding:.55em .7em;font-size:.95em;margin:2px}
+.red{background:#d9493a}.gray{background:#999}
+#ask{top:28%;z-index:8;text-align:center}
+#tut{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
+#tut.block{background:#0008;pointer-events:auto}
+#talk{position:absolute;bottom:8%;left:0;right:0;display:flex;align-items:flex-end;pointer-events:auto}
+#aldi{width:34%}
+#say{flex:1;background:#fff;border:3px solid #143642;border-radius:16px;padding:.6em;margin:0 .4em 1em 0;font-size:.95em}
+#skip{position:absolute;top:.5em;right:.5em;pointer-events:auto}
+</style></head><body>
+<div id="game"><canvas id="c"></canvas>
+<div id="top"></div><div id="banner"></div>
+<div id="nav"></div><div id="modal" class="panel"></div><div id="ask" class="panel"></div>
+<div id="tut"><button id="skip" class="b red">Lewati Tutorial ⏭️</button>
+<div id="talk"><canvas id="aldi" width="300" height="380"></canvas><div id="say"><p id="text"></p><div id="btns"></div></div></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),R=Math.random,pick=a=>a[R()*a.length|0],rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const cv=$('c'),g=cv.getContext('2d'),KEY='cuci7000';
+const CFG={price:7000,cost:1500,taps:8,offline:7200};
+/* nama, harga, tambahan tenaga cuci, level minimum */
+const TOOLS=[['Sabun Colek',7000,.15,1],['Sikat',20000,.2,1],['Jet Washer Mini',50000,.35,3],['Kompresor',250000,.5,3],['Vacuum',600000,.5,4],['Snow Wash',2e6,.7,5],['Mesin Steam Panas',6e6,1,6],['Coating',2e7,1.2,7],['Hidrolik',1.5e8,2,8],['Robot Cuci Otomatis',1e9,4,10]];
+const PARK=[[2,50000],[4,400000],[6,5e6],[8,1e8]];
+const BR=[['Pinggir Jalan',5e5,900],['Ruko Strategis (dekat taman)',5e6,7000],['Mall',1e8,8e4],['Perumahan',2e8,15e4],['Pom Bensin',4e8,3e5],['Prestise Menteng',1e9,8e5],['Prestise Bandara',3e9,2e6],['Prestise Pantai',8e9,5e6],['Prestise Pusat Kota',2e10,12e6]];
+/* id, ikon, nama, deskripsi per level, maks, biaya poin */
+const SK=[['fast','🌊','Cuci Lebih Cepat','Durasi -10% per level',3,1],['dbl','🌊','Tap Cepat','Tiap tap bernilai 2x',1,2],['auto','🌊','Auto-Tap','1 tap otomatis per detik',1,3],
+['up','💰','Harga Naik','Pendapatan +10/25/50%',3,1],['tip','💰','Tip Pelanggan','Peluang tip naik ke 45%',1,1],['promo','💰','Promosi','Motor mampir +10% per level',3,1],['soap','💰','Diskon Sabun','Biaya -15/30/50%',3,1],['slider','💰','Atur Harga','Slider harga di tab Upgrade',1,2],
+['kfast','👥','Karyawan Cepat','Kerja +20%',1,1],['krajin','👥','Karyawan Rajin','Pemasukan otomatis +30%',1,2],['super','👥','Supervisor','Semua cabang +20%',1,3],
+['murah','🏪','Cabang Murah','Harga cabang -20%',1,2],['slot','🏪','Parkiran Luas','Slot +2 (maks. 8)',1,3],['off','🏪','Offline +1 Jam','Batas offline bertambah',1,1],['dem','🏪','Demand Boost','Demand +10%',1,2]];
+const SEASON=[['☀️ Panas',1.3],['⛅ Berawan',1],['🌧️ Hujan',.55],['🌫️ Kabut',.8]];
+const EV=[['🎉 PROMO MERDEKA! Pendapatan x2',20],['🌧️ HUJAN DERAS! Tip +Rp3.000',20],['🏍️ ARUS BALIK! Motor makin ramai',20],['💰 PELANGGAN SULTAN datang! Rp50.000',15],['🔧 BENGKEL SEBELAH TUTUP! Mampir +50%',20],['⛽ BBM NAIK! Pendapatan -20%',20],['🎁 HADIAH WALIKOTA! +Rp25.000',15],['🏆 LOMBA CUCI! 3 motor bayaran x3',15]];
+const TIPS=['Bro, jangan lupa klaim offline income tiap buka game!','Skill Kecepatan itu investasi jangka panjang, percaya aku.','Karyawan itu sahabat terbaikmu. Hire dia, ajak ngopi.','Prestige itu bukan kalah, itu naik kelas. Serius.','Iklan berhadiah itu gratis, Bro. Manfaatkan.','Musim panas = panen! Manfaatkan parkiran luang.','Kalo duit lagi numpuk, upgrade sabun. Wangi = pelanggan balik.','Cabang baru bikin duit ngalir terus, semangat!','Toko Sultan boleh dicek, tapi sabar juga bisa kaya.','Yang penting konsisten. Cuci motor tiap hari, Sultan tiap bulan.'];
+const fresh=()=>({money:0,total:0,washed:0,rep:50,slots:1,tools:[],br:[],emp:0,sk:{},spent:0,cert:0,demand:50,pf:1,custom:7000,vip:0,boost:0,crowd:0,tutDone:0,step:0,tipDay:'',last:Date.now()});
+let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+let wiped=false;function save(){if(wiped)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const sk=id=>S.sk[id]||0,level=()=>Math.min(10,1+(S.washed/10|0)),vip=()=>S.vip>Date.now();
+const slots=()=>Math.min(8,S.slots+sk('slot')*2),points=()=>level()-1+S.cert*2-S.spent;
+const demand=()=>Math.min(100,S.demand+sk('dem')*10);
+const price=()=>Math.min(sk('slider')?S.custom:CFG.price,10000+(level()-1)*4444)*S.pf;
+const cost=()=>CFG.cost*(1-[0,.15,.3,.5][sk('soap')]);
+const mult=()=>Math.pow(2,S.cert)*(vip()?2:1)*(S.boost>Date.now()?2:1);
+const power=()=>(1+S.tools.reduce((a,i)=>a+TOOLS[i][2],0))/(1-.1*sk('fast'));
+const passive=()=>S.br.reduce((a,i)=>a+BR[i][2],0)*(sk('super')?1.2:1)*(sk('krajin')?1.3:1)*mult();
+function earn(n){S.money+=n;if(n>0)S.total+=n}
+
+let ac;function beep(f=600,d=.05){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.04;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* ===== ekonomi & musim ===== */
+let season=0,seasonT=45,priceT=40,ev=null,evT=60+R()*60,streak=0,fx=[],motors=[],now=0,hint=0,hinted=false,note='',noteT=0;
+function toast(t){note=t;noteT=3}
+function startEvent(){const i=R()*8|0;ev={i,t:EV[i][1],max:EV[i][1],n:3};if(i==6){earn(25000);beep(900,.2)}if(i==3)spawn(true);
+ for(let k=0;k<40&&![1,5].includes(i);k++)fx.push({x:R()*1080,y:R()*500,vx:R()*60-30,vy:150+R()*200,t:2,c:pick(['#f33','#fd3','#3af','#3c6'])})}
+function tick(){
+ if(--seasonT<=0){season=(season+1+(R()*2|0))%4;seasonT=45}
+ if(--priceT<=0){priceT=30+R()*30;const f=pick([.8,1,1.2]);if(f!=S.pf)toast(f>1?'📈 Harga naik! Untung lebih besar':f<1?'📉 Harga turun, pelanggan lebih banyak!':'Harga kembali normal');S.pf=f}
+ if(ev){if(--ev.t<=0){ev=null;evT=60+R()*120}}else if(--evT<=0&&S.tutDone)startEvent();
+ S.demand=Math.max(0,Math.min(100,S.demand-.1+(season==0?.1:season==2?-.2:0)+(S.pf<1?.1:S.pf>1?-.1:0)));
+ earn(passive());
+ if(sk('auto')||vip()){const m=motors.find(m=>m.st=='wait'||m.st=='wash');if(m)wash(m,1)}
+}
+
+/* ===== motor & parkiran ===== */
+const slotPos=i=>({x:560+(i%4)*135,y:560+(i/4|0)*210});
+function spawn(sultan){const d=R()<.5?1:-1;const lane=d>0?360:295;
+ if(!sultan&&motors.filter(m=>m.st=='drive').length>=10)return;
+ const m={x:d>0?-60:1140,y:lane,a:d>0?0:Math.PI,d,st:'drive',c:pick(['#e5484d','#2b7de9','#8e4ec6','#f76b15','#12a594','#e93d82']),h:pick(['#e33','#fc3','#36c','#3a5']),p:0,sh:0,t:0,sultan,path:[],decided:false,roll:0};
+ motors.push(m)}
+function freeSlot(){for(let i=0;i<slots();i++)if(!motors.some(m=>m.slot===i))return i;return -1}
+function chance(){const d=demand(),e=ev?ev.i:-1;let c=.3*SEASON[season][1]*(d>=50?1+(d-50)/50*.3:1-(50-d)/100);
+ c+=sk('promo')*.1+(level()-1)*.05+.05+(S.pf<1?.15:S.pf>1?-.1:0)+(e==4?.5:0);
+ if(sk('slider'))c-=(S.custom-7000)/20000;if(S.crowd>Date.now())c*=2;return Math.max(.08,c)}
+function goPark(m,i){m.slot=i;const s=slotPos(i);m.st='in';m.path=[{x:s.x,y:m.y},{x:s.x,y:s.y}]}
+function move(m,dt,speed){const p=m.path[0];if(!p)return true;const dx=p.x-m.x,dy=p.y-m.y,l=Math.hypot(dx,dy),v=speed*dt;
+ if(l>1)m.a=Math.atan2(dy,dx);m.roll+=v;if(l<=v){m.x=p.x;m.y=p.y;m.path.shift();return !m.path.length}m.x+=dx/l*v;m.y+=dy/l*v;return false}
+function wash(m,n){if(m.st!='wait'&&m.st!='wash')return;m.st='wash';if(!m.t)m.t=now;m.p+=n*power()/CFG.taps;if(m.p>=1)finish(m)}
+function finish(m){m.st='done';m.p=1;m.wait=1.2;m.say=pick(['Mantap! Kinclong!','Wah, bersih banget!','Makasih, Bang!','Motorku kayak baru!','Top banget, cuci lagi besok!']);
+ const e=ev?ev.i:-1;let pay=m.sultan?50000:price()*(1+[0,.1,.25,.5][sk('up')]);
+ if(e==0)pay*=2;if(e==5)pay*=.8;if(e==7&&ev.n>0){pay*=3;ev.n--}
+ let bonus=R()<(sk('tip')?.45:.2)?2000:0;if(e==1)bonus+=3000;if(++streak%10==0){bonus+=10000;toast('Pelanggan setia! +Rp10.000')}
+ const net=(pay+bonus)*mult()-cost();earn(net);S.washed++;S.demand=Math.min(100,S.demand+2);S.rep=Math.max(0,Math.min(100,S.rep+(now-m.t<8?2:-1)));
+ fx.push({x:m.x,y:m.y,vx:(200-m.x),vy:(70-m.y),t:1,txt:(net<0?'Rugi ':'')+rp(net)});beep(1000,.15)}
+function update(dt){
+ for(const m of motors){
+  m.sh=Math.max(0,m.sh-dt);
+  if(m.st=='drive'){const sp=240*dt;m.x+=m.d*sp;m.roll+=sp;
+   if(!m.decided&&(m.sultan||(m.x>150&&m.x<950&&R()<dt*.8))){m.decided=true;const i=freeSlot();
+    if(i>=0&&(m.sultan||R()<chance())&&(m.d>0?m.x<slotPos(i).x:m.x>slotPos(i).x))goPark(m,i);else if(m.sultan)m.decided=false}}
+  else if(m.st=='in'){if(move(m,dt,260)){m.st='wait';m.a=Math.PI/2;if(!hinted){hinted=true;hint=3}}}
+  else if(m.st=='done'){if((m.wait-=dt)<=0){const s=slotPos(m.slot);m.st='out';m.d=R()<.5?1:-1;m.path=[{x:s.x+65,y:s.y},{x:s.x+65,y:m.d>0?360:295}];m.slot=null}}
+  else if(m.st=='out'){if(move(m,dt,240)){m.st='drive';m.decided=true;m.a=m.d>0?0:Math.PI}}
+ }
+ let e=S.emp*(sk('kfast')?1.2:1);for(const m of motors)if(e>0&&(m.st=='wait'||m.st=='wash')){wash(m,dt);e--}
+ motors=motors.filter(m=>m.x>-100&&m.x<1180);
+ for(const f of fx){f.t-=dt;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt}fx=fx.filter(f=>f.t>0);
+}
+
+/* ===== gambar ===== */
+function box(x,y,w,h,c,r=10,G=g){G.fillStyle=c;G.beginPath();if(G.roundRect)G.roundRect(x,y,w,h,r);else G.rect(x,y,w,h);G.fill()}
+function dot(x,y,r,c,G=g,ry=r){G.fillStyle=c;G.beginPath();G.ellipse(x,y,r,ry,0,0,7);G.fill()}
+function text(t,x,y,s=34,c='#fff'){g.font=`bold ${s}px Trebuchet MS,sans-serif`;g.textAlign='center';g.lineWidth=s/6;g.strokeStyle='#143642';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+function line(pts,w,c,G=g){G.strokeStyle=c;G.lineWidth=w;G.lineCap='round';G.beginPath();G.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)G.lineTo(pts[i],pts[i+1]);G.stroke()}
+const bg=document.createElement('canvas');bg.width=1080;bg.height=1920;
+(()=>{const b=bg.getContext('2d');box(0,0,1080,1920,'#d9cfae',0,b);
+ box(0,240,1080,180,'#aab',0,b);box(0,265,1080,130,'#4a5058',0,b);for(let x=0;x<1080;x+=90)box(x,325,50,7,'#fff',2,b);
+ box(20,450,430,1270,'#3f8f3a',40,b);box(32,462,406,1246,'#69bd4b',34,b);box(200,450,70,14,'#d9cfae',0,b);
+ for(let i=0;i<700;i++)dot(40+R()*390,470+R()*1220,3+R()*7,pick(['#5aa93f','#7fd05a','#4f9a39']),b);
+ for(let i=0;i<110;i++)dot(40+R()*390,470+R()*1220,5,pick(['#f44','#fd3','#a5e','#fff']),b);
+ b.strokeStyle='#cfcabb';b.lineWidth=40;b.lineCap='round';b.beginPath();b.moveTo(235,455);b.bezierCurveTo(60,720,430,900,230,1100);b.bezierCurveTo(60,1300,380,1420,230,1690);b.stroke();
+ for(const [x,y] of [[70,640],[380,1020],[90,1420],[390,1640]]){dot(x,y,30,'#2f7d32',b);dot(x+28,y+12,22,'#388e3c',b)}
+ for(const [x,y] of [[300,690],[90,1180],[330,1510]]){box(x-45,y-15,90,30,'#8b5a2b',5,b);line([x-45,y,x+45,y],4,'#5d3a1a',b);box(x-40,y+15,8,12,'#222',0,b);box(x+32,y+15,8,12,'#222',0,b)}
+ box(480,480,570,460,'#737b85',20,b);
+})();
+function motor(m){g.save();g.translate(m.x+(m.sh?Math.sin(now*60)*4:0),m.y);g.rotate(m.a+(m.st=='wait'?Math.sin(now*9)*.02:0));
+ dot(0,6,62,'#0004',g,30);
+ for(const x of [-48,48]){box(x-15,-10,30,20,'#1b1b1b',7);line([x-12+(m.roll%24),-9,x-12+(m.roll%24),9],3,'#fff')}
+ box(-38,-22,76,44,m.c,18);box(-28,-12,40,24,'#222',10);line([28,-32,28,32],8,'#6b4423');dot(44,0,8,'#fe8');
+ if(m.st!='drive'&&m.st!='out'){const n=m.p<.5?7:m.p<1?3:0;for(let i=0;i<n;i++)dot([-30,18,-8,34,-18,5,-42][i],[-14,12,15,-6,4,-17,9][i],7,'#6b4a2b')}
+ if(m.st=='drive'||m.st=='out'){dot(-4,0,20,m.h);dot(6,0,8,'#bde')}
+ if(m.st=='wash')for(let i=0;i<6;i++)dot(Math.sin(now*3+i*2)*42,Math.cos(now*4+i)*28,7+i%3*3,'#ffffffcc');
+ if(m.st=='done')for(let i=0;i<4;i++)text('✦',[-45,40,10,-10][i],[-25,20,-35,40][i],30+Math.sin(now*9+i)*10,'#fff7a0');
+ g.restore();
+ if(m.st=='wait'||m.st=='wash'){g.strokeStyle='#fff';g.lineWidth=11;g.beginPath();g.arc(m.x,m.y-85,23,0,7);g.stroke();g.strokeStyle='#2b9df4';g.beginPath();g.arc(m.x,m.y-85,23,-1.57,-1.57+m.p*6.28);g.stroke();if(m.sultan)text('SULTAN',m.x,m.y+95,28,'#ffd83d')}
+ if(m.st=='wait'&&slots()<3)text('Cuci dong, Bang!',Math.min(m.x,900),m.y-125,30);
+ if(m.st=='done')text(m.say,Math.min(Math.max(m.x,250),830),m.y-100,30)}
+function draw(){
+ g.drawImage(bg,0,0);
+ for(let x=60;x<1080;x+=170){dot(x,225,28,'#2f8f46');dot(x+80,438,18,'#4caf50')}
+ for(let i=0;i<8;i++){const s=slotPos(i);g.strokeStyle=i<slots()?'#fff':'#ffffff44';g.lineWidth=6;g.strokeRect(s.x-60,s.y-90,120,180);if(i>=slots())text('🔒',s.x,s.y+10,40)}
+ text(`Parkiran: ${motors.filter(m=>m.slot!=null).length}/${slots()} slot terisi`,765,462,30);
+ box(500,965,540,260,'#e8f4ff',8);box(480,950,580,150,season==2?'#1f5f99':'#2b7de9',16);text('CUCI MOTOR 7000',770,1040,52,'#ffd83d');box(710,1120,120,105,'#8b5a2b');text(S.br.length?`+${S.br.length} cabang`:'Garasi Rumah',770,1270,34);
+ for(let i=0;i<4;i++){const x=490+(i%2)*290,y=1310+(i/2|0)*190;box(x,y,260,160,S.br.length>i?'#e5704d':'#9a9fa6');text(S.br.length>i?BR[i][0].split(' (')[0]:'🔒 Ruko',x+130,y+90,30)}
+ // kolam
+ dot(300,930,125,'#999',g,85);dot(300,930,112,'#4fc3f7',g,72);for(let k=0;k<2;k++){const r=(now*30+k*45)%90;g.strokeStyle=`rgba(255,255,255,${1-r/90})`;g.lineWidth=4;g.beginPath();g.ellipse(300,930,r,r*.6,0,0,7);g.stroke()}
+ for(let i=0;i<3;i++){const x=300+Math.sin(now*.6+i*2)*75,y=930+Math.cos(now*.8+i*2)*40;dot(x,y,13,'#f80',g,7)}
+ for(let i=0;i<3;i++){const y=600+i*380+Math.sin(now*.3+i*2)*100,x=230+Math.sin(y/130)*50;dot(x,y+18,14,['#e44','#46e','#a4c'][i],g,20);dot(x,y-8,12,'#c98a5a')}
+ [[110,540,55],[370,570,40],[100,850,45],[390,1180,60],[110,1300,50],[360,1330,35],[110,1610,60]].forEach(([x,y,r],i)=>{dot(x+10,y+r+22,r*.8,'#0003',g,18);box(x-8,y+10,16,r+15,'#795032',3);const s=Math.sin(now*2.1+i)*.045;g.save();g.translate(x,y+r);g.rotate(s);dot(0,-r,r,r>45?'#2e7d32':'#66bb4a');dot(-r*.3,-r*1.2,r*.45,'#81c784');g.restore()});
+ for(const [x,y] of [[420,800],[50,1050],[410,1450]]){line([x,y,x,y+70],8,'#222');dot(x,y,14,'#ffe066');if(season==3||season==2)dot(x,y,45,'#ffe06655')}
+ box(120,1700,230,44,'#8b5a2b');text('TAMAN KOTA',235,1733,28);
+ if(season==0)for(let i=0;i<8;i++){const x=80+(i*97)%340+Math.sin(now+i)*40,y=600+i*135+Math.cos(now*1.4+i)*30,w=4+Math.abs(Math.sin(now*12+i))*10;dot(x-w,y,w,pick(['#fb4','#f7a']),g,8);dot(x+w,y,w,'#fd5',g,8)}
+ motors.forEach(motor);
+ if(season==1)box(0,0,1080,1920,'#8a93a01f',0);
+ if(season==2||ev?.i==1){box(0,0,1080,1920,'#1a3a6a33',0);for(let i=0;i<90;i++){const x=(i*137)%1080,y=(i*311+now*900)%1920;line([x,y,x-6,y+25],3,'#cfe8ff99')}}
+ if(season==3)for(let i=0;i<14;i++)dot((i*190+now*25)%1300-100,300+(i*263)%1400,170,'#ffffff30',g,80);
+ if(ev&&ev.i==5)box(0,0,1080,1920,'#2224',0);
+ for(const f of fx){if(f.txt)text(f.txt,f.x,f.y,48,'#ffd83d');else if(f.rip){g.strokeStyle=`rgba(40,160,255,${f.t/.4})`;g.lineWidth=8;g.beginPath();g.arc(f.x,f.y,(.4-f.t)*220+10,0,7);g.stroke()}else if(f.ln)line(f.ln,6,'#4fc3f7aa');else box(f.x,f.y,14,20,f.c,3)}
+ if(hint>0){g.globalAlpha=Math.min(1,hint);text('Tap di mana saja untuk mencuci!',540,1180,52);g.globalAlpha=1}
+ if(noteT>0)text(note,540,520,34);
+ if(T.on){const h=[null,[470,230,590,1000],null,[470,470,590,480]][T.i];if(h){g.strokeStyle='#ffd83d';g.lineWidth=10+Math.sin(now*6)*5;g.strokeRect(...h);text('⬇',h[0]+h[2]/2,h[1]-20+Math.sin(now*7)*15,80,'#ffd83d')}}
+}
+
+/* ===== UI ===== */
+let tab=0,lastHTML='',actions=[];
+function hud(){const d=demand();
+ $('top').innerHTML=`<div id="money">${rp(S.money)} <button class="b" style="float:right;font-size:.5em" onclick="openTab(5)">⚙️ Menu</button></div>
+ Ruko Lv.${level()} ⭐ Reputasi ${S.rep|0}% | ${SEASON[season][0]} ${seasonT}d<br>
+ Harga: ${rp(price())} <b style="color:${S.pf<1?'#ff7b6b':'#6f6'}">${S.pf>1?'▲':S.pf<1?'▼':'•'}</b> | Demand: ${d|0}% <meter value="${d}" min="0" max="100" low="35" high="70" optimum="90"></meter>
+ <div style="height:6px;background:#ffd83d;width:${level()<10?S.washed%10*10:100}%"></div>`;
+ const b=$('banner');b.style.display=ev?'block':'none';if(ev)b.innerHTML=`${EV[ev.i][0]}<div id="bar" style="width:${ev.t/ev.max*100}%"></div>`}
+function ask(msg,yes,yl='Ya',nl='Batal'){const a=$('ask');a.style.display='block';a.innerHTML=`<p>${msg}</p><br><button class="b">${yl}</button> <button class="b gray">${nl}</button>`;const [y,n]=a.querySelectorAll('button');y.onclick=()=>{a.style.display='none';yes()};n.onclick=()=>a.style.display='none'}
+function row(title,desc,label,fn,state){const cls=state==='lock'?'gray':state==='poor'?'red':'';actions.push(state?null:fn);return `<div class="row"><div>${title}<small>${desc}</small></div><button class="b ${cls}" data-i="${actions.length-1}">${label}</button></div>`}
+function buy(title,desc,c,done,fn,lock){if(done)return row(title,desc,'✔ Punya',null,'lock');if(lock)return row(title,desc,lock,null,'lock');
+ const go=()=>{if(S.money<c)return;S.money-=c;fn();beep(800,.1);save();if(T.on)T.bought()};
+ return row(title,desc,rp(c),()=>c>=1e5?ask(`Beli ${title} seharga ${rp(c)}?`,go):go(),S.money<c?'poor':'')}
+function render(){const m=$('modal');m.style.display=tab?'block':'none';if(!tab)return;actions=[];
+ let h=`<button class="b red" style="float:right" data-x="1">✕</button><h3>${['','🛠️ Upgrade','🌿 Skill','🏪 Cabang','👑 Toko Sultan','⚙️ Menu'][tab]}</h3>`;
+ if(tab==1){const p=PARK.find(p=>p[0]>S.slots);
+  h+=p?buy(`Parkiran ${p[0]} slot`,'Cuci lebih banyak motor sekaligus',p[1],0,()=>S.slots=p[0]):'';
+  h+=buy(`Karyawan (${S.emp}/5)`,S.emp?'Mencuci otomatis':'Bocil Magang: mencuci otomatis',1e4*4**S.emp,S.emp>=5,()=>S.emp++);
+  TOOLS.forEach((t,i)=>h+=buy(t[0],`Tenaga cuci +${t[2]*100|0}%`,t[1],S.tools.includes(i),()=>S.tools.push(i),level()<t[3]&&'Lv.'+t[3]));
+  h+=`<p>Biaya Operasional: ${rp(cost())}/motor</p>`;
+  if(sk('slider'))h+=`<p>Atur Harga: ${rp(S.custom)}</p><input type="range" min="5000" max="15000" step="500" value="${S.custom}" style="width:100%" onchange="S.custom=+this.value;render()">`}
+ if(tab==2){h+=`<p>Poin Skill: ${points()}</p>`;for(const [id,ic,n,d,max,c] of SK){const l=sk(id);h+=row(`${ic} ${n} ${l}/${max}`,d,l>=max?'MAX':c+' poin',()=>{S.sk[id]=l+1;S.spent+=c;save()},l>=max||points()<c?'lock':'')}}
+ if(tab==3){BR.forEach((b,i)=>h+=buy(b[0],`Pemasukan ${rp(b[2])}/detik`,b[1]*(sk('murah')?.8:1),S.br.includes(i),()=>S.br.push(i),i&&!S.br.includes(i-1)&&'🔒'));
+  h+=row('🏆 Sertifikat Usaha',`Total omzet Rp1 miliar. Reset progres, pendapatan x2 permanen. Punya: ${S.cert}`,'Prestige',()=>ask('Reset progres demi Sertifikat Usaha?',()=>{S={...fresh(),cert:S.cert+1,tutDone:1};motors=[];save()}),S.total<1e9?'lock':'')}
+ if(tab==4){h+='<p>Simulasi: tidak memakai uang asli.</p>';
+  [['Paket Pemula',15000,5e4,0],['Paket Sultan',75000,5e5,3],['Paket Raja',15e4,2e6,7],['VIP Bulanan',5e4,0,30],['Pass Bulanan Cuci Motor',3e4,1e5,0]].forEach(([n,idr,coin,days],i)=>h+=row('👑 '+n,`${coin?rp(coin)+' koin ':''}${days?'+ VIP '+days+' hari':''}${i==0?'+ Jet Washer':''}${i==2?' + ruko premium':''}`,'Beli '+rp(idr),()=>ask(`Beli ${n}? (simulasi)`,()=>{S.money+=coin;if(days)S.vip=Math.max(Date.now(),S.vip)+days*864e5;if(i==0&&!S.tools.includes(2))S.tools.push(2);if(i==2&&!S.br.includes(5))S.br.push(5);save()})));
+  const ad=(n,fn)=>h+=row('📺 '+n,'Iklan berhadiah 3 detik','Tonton',()=>{let k=3;const f=()=>{if(k){toast('Iklan... '+k--);setTimeout(f,1000)}else{fn();save()}};tab=0;render();f()});
+  ad('Pendapatan 2x, 15 menit',()=>{S.boost=Date.now()+9e5;toast('Boost 2x aktif!')});ad('Roda Keberuntungan',()=>{const w=pick([5000,10000,25000,100000]);earn(w);toast('Menang '+rp(w))});ad('Promosi Kilat 5 menit',()=>{S.crowd=Date.now()+3e5;toast('Motor mampir 2x!')})}
+ if(tab==5){h+=row('🎬 Tutorial','Tonton lagi bersama Pak Aldi','Putar Ulang',()=>{tab=0;render();T.start(0,true)});h+=row('🗑️ Data','Hapus semua progres','Hapus',()=>ask('Hapus semua progres?',()=>{try{localStorage.removeItem(KEY)}catch(e){}wiped=true;location.reload()}))}
+ if(h!==lastHTML||!m.innerHTML){m.innerHTML=lastHTML=h}}
+function openTab(i){tab=tab==i?0:i;lastHTML='';render()}
+$('modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){tab=0}else actions[b.dataset.i]?.();render()};
+['🏠<br>Beranda','🛠️<br>Upgrade','🌿<br>Skill','🏪<br>Cabang','👑<br>Toko Sultan'].forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>i?openTab(i):(tab=0,render());$('nav').appendChild(b)});
+
+/* ===== input tap seluruh layar ===== */
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1080,y=(e.clientY-r.top)/r.height*1920;
+ if(tab){tab=0;render();return}
+ fx.push({x,y,t:.4,rip:1});beep(500);navigator.vibrate?.(15);
+ const q=motors.filter(m=>m.st=='wait'||m.st=='wash').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+ if(!q)return;hint=0;q.sh=.2;fx.push({x,y,vy:-110,t:.6,txt:sk('dbl')?'+2':'+1'},{ln:[x,y,q.x,q.y],t:.12});wash(q,sk('dbl')?2:1);if(T.on)T.tapped()};
+
+/* ===== Pak Aldi: tutorial & lip-sync ===== */
+const a=$('aldi').getContext('2d');
+const T={on:false,i:0,shown:0,full:'',clock:0,age:0,tip:false,replay:false,done:false,
+ lines:['Halo, Bro! Aku Pak Aldi, pemilik bengkel cuci motor legendaris di kampung ini. Sini, aku ajarin cara jadi Sultan Cuci Motor!',
+ 'Ini kampung kita! Ada jalan raya, ruko, TAMAN KOTA yang asri. Motor yang mampir itu kita cuci. TAP DI MANA AJA! Coba sekali.',
+ 'MUSIM dan EKONOMI itu penting! Panas ramai, hujan sepi. Harga kadang naik, kadang turun. Pantau juga EVENT acak!',
+ 'Parkiran cuma muat 1 motor. Buka tab Upgrade, beli slot kedua. Modalnya aku tambahin!',
+ 'Alat bagus = cuci cepet. Karyawan = auto-cuci. Coba beli Sabun Colek di tab Upgrade!',
+ 'Pohon Skill ada 4 cabang: Kecepatan, Ekonomi, Karyawan, Cabang. Ruko kedua cuma Rp500.000, duit ngalir terus!',
+ 'Ini Toko Sultan! Ada paket buat yang pengen cepet kaya. Main gratisan juga bisa kok, cuma agak... sabar. Hehe.'],
+ start(i,replay){this.on=true;this.tip=false;this.replay=!!replay;this.go(i)},
+ go(i){this.i=i;this.done=false;if(!this.replay){S.step=i;save()}
+  tab=0;render();
+  if(i==1&&!motors.some(m=>m.slot!=null)){spawn();const m=motors[motors.length-1];m.decided=true;goPark(m,freeSlot())}
+  if(i==2){season=2;seasonT=8;S.pf=1.2;priceT=12}
+  if(!this.replay){const need=i==3&&S.slots<2?50000:i==4&&!S.tools.includes(0)?7000:0;if(S.money<need)S.money=need}
+  this.show(this.lines[i])},
+ forced(){return !this.replay&&(this.i==1||(this.i==3&&S.slots<2)||(this.i==4&&!S.tools.includes(0)))&&!this.done},
+ show(t){this.full=t;this.shown=0;this.age=0;$('tut').style.display='block';$('tut').className=this.tip||this.forced()?'':'block';$('skip').style.display=this.tip?'none':'';$('text').textContent='';
+  document.querySelectorAll('#nav button').forEach((b,k)=>b.classList.toggle('glow',!this.tip&&[[],[],[],[1],[1],[2,3],[4]][this.i].includes(k)));
+  const B=$('btns');B.innerHTML='';if(this.tip||this.forced())return;const b=document.createElement('button');b.className='b';b.textContent=this.i==6?'Gas Main! 🚀':'Lanjut ▶';b.onclick=()=>this.i==6?this.end():this.go(this.i+1);B.appendChild(b)},
+ tapped(){if(this.i==1&&!this.replay){this.done=true;this.show('Mantap! Terus tap sampai bersih, dapet duit deh. Lanjut?')}},
+ bought(){if(this.forced()===false&&!this.done&&(this.i==3||this.i==4)){this.done=true;tab=0;render();this.show('Keren! Sudah kebeli. Lanjut!')}},
+ close(){this.on=false;$('tut').style.display='none';document.querySelectorAll('.glow').forEach(b=>b.classList.remove('glow'))},
+ end(){S.tutDone=1;this.close();save();toast('Tutorial selesai! Selamat main, Bro!')},
+ frame(dt){if(!this.on)return;this.age+=dt;this.clock+=dt;
+  while(this.clock>.03){this.clock-=.03;if(this.shown<this.full.length){$('text').textContent=this.full.slice(0,++this.shown);if(this.shown%3==0)beep(300,.02)}}
+  if(this.tip&&this.age>5+this.full.length*.03){this.close();return}
+  this.face()},
+ face(){const talk=this.shown<this.full.length,ch=(this.full[this.shown-1]||'').toLowerCase(),i=this.i,O=(x,y,r,c,ry)=>dot(x,y,r,c,a,ry||r),B=(x,y,w,h,c,r)=>box(x,y,w,h,c,r,a),L=(p,w,c)=>line(p,w,c,a);
+  a.clearRect(0,0,300,380);a.save();a.translate(0,Math.max(0,1-this.age*2)*120+Math.sin(now*3)*2);
+  B(105,300,38,70,'#222');B(157,300,38,70,'#222');B(78,180,144,135,'#c8691e',45);
+  for(let x=90;x<200;x+=28){L([x,200,x+25,300],6,'#6b3410');for(let y=215;y<300;y+=30)O(x+8,y,5,'#f2b632')}
+  const w=this.age<1.5?Math.sin(now*12)*12:0;B(48+w,w?170:230,30,45,'#b9784a',14);B(222,i==1?190:230,i==1?60:30,i==1?28:45,'#b9784a',14);
+  a.translate(0,talk&&this.shown%8<4?4:0);
+  O(150,125,72,'#143642');O(150,125,68,'#b9784a');B(90,38,120,48,'#111',14);
+  const blink=now%3<.12,wink=i==6&&!talk,br=talk&&'aiueo'.includes(ch)?-6:0;
+  for(const x of [122,178]){L([x-16,94+br,x+16,92+br],7,'#111');
+   if(blink||(wink&&x>150))L([x-12,116,x+12,116],5,'#111');else{O(x,116,15,'#fff');if(i==3){a.fillStyle='#1a8f3c';a.font='bold 24px sans-serif';a.fillText('$',x-7,125)}else{O(x,117,8,'#111');if(i==2||i==5)O(x+3,113,4,'#fff')}}}
+  L([150,125,143,143,153,143],4,'#7a4a2a');L([108,160,128,149,150,155,172,149,192,160],10,'#1a1a1a');
+  if(!talk||/[^a-z]/.test(ch)){a.strokeStyle='#4a1d10';a.lineWidth=5;a.beginPath();a.arc(150,160,22,.5,2.64);a.stroke()}
+  else if(ch=='a')O(150,177,19,'#3a0d08',15);else if('ei'.includes(ch))B(130,171,40,9,'#3a0d08',4);else if('ou'.includes(ch))O(150,176,11,'#3a0d08');else if('bcdgkpt'.includes(ch))O(150,175,14,'#3a0d08',9);else O(150,174,8,'#3a0d08',5);
+  a.restore()}};
+$('skip').onclick=()=>T.replay?T.close():ask("Yakin mau lewati tutorial? Kamu bakal dapet hadiah starter Rp10.000 kok!",()=>{if(!S.tools.includes(0))S.tools.push(0);earn(10000);T.end();toast('Hadiah starter: Rp10.000 + Sabun Colek gratis!')},'Ya, Lewati','Lanjut Tutorial');
+
+/* ===== loop & init ===== */
+function resize(){const w=Math.min(innerWidth,innerHeight*9/16),G=$('game');G.style.width=w+'px';G.style.height=w*16/9+'px';G.style.fontSize=w/27+'px';cv.width=1080;cv.height=1920}
+addEventListener('resize',resize);resize();
+let prev=performance.now(),acc=0,spawnT=0,saveT=0,uiT=0;
+function loop(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;now=t/1000;
+ if((spawnT-=dt)<=0){spawn();spawnT=(1+R()*2)/SEASON[season][1]/(ev?.i==2?2:1)}
+ if((acc+=dt)>=1){acc--;tick();if(tab&&!$('modal').matches(':active'))render()}
+ if((saveT+=dt)>5){saveT=0;save()}
+ if((uiT+=dt)>.3){uiT=0;hud()}
+ hint-=dt;noteT-=dt;update(dt);draw();T.frame(dt);requestAnimationFrame(loop)}
+function offline(){const sec=Math.min((Date.now()-S.last)/1000,(vip()?14400:CFG.offline)+sk('off')*3600),gain=sec*(passive()+S.emp*Math.max(0,CFG.price-cost())/10);
+ if(sec>30&&gain>=1){earn(gain);save();ask(`Selama kamu pergi, kamu dapat ${rp(gain)}!`,()=>{toast('Iklan 3 detik...');setTimeout(()=>{earn(gain);toast('Offline income 2x!')},3000)},'📺 Tonton iklan (2x)','Klaim')}}
+offline();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();S.last=Date.now()}});
+addEventListener('pagehide',save);
+if(!S.tutDone)T.start(S.step);else if(S.tipDay!=new Date().toDateString()){S.tipDay=new Date().toDateString();T.on=T.tip=true;T.i=0;T.show(pick(TIPS))}
+hud();requestAnimationFrame(loop);
+</script></body></html>
